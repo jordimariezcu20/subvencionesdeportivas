@@ -1,0 +1,161 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { getSubvencio, getSubvencions } from '@/lib/bdns'
+import { formatImport, formatData, labelNivell, colorNivell, labelEstat, colorEstat, bdnsUrl } from '@/lib/utils'
+import NivellBadge from '@/components/NivellBadge'
+import SubvencioCard from '@/components/SubvencioCard'
+
+export const revalidate = 3600
+
+type Props = { params: Promise<{ id: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params
+  const s = await getSubvencio(id)
+  if (!s) return { title: 'Subvención no encontrada' }
+  return {
+    title: s.titol,
+    description: s.descripcio ?? `Subvención deportiva de ${s.organisme}. Importe: ${formatImport(s.import)}.`,
+    openGraph: { title: s.titol, description: s.descripcio ?? undefined, type: 'article' },
+  }
+}
+
+export default async function SubvencioPage({ params }: Props) {
+  const { id } = await params
+  const [s, relacionades] = await Promise.all([
+    getSubvencio(id),
+    getSubvencions({ ordre: 'data_desc' }),
+  ])
+  if (!s) notFound()
+
+  const altres = relacionades.resultats
+    .filter((r) => r.id !== id && r.nivell === s.nivell)
+    .slice(0, 3)
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'GovernmentService',
+    name: s.titol,
+    description: s.descripcio,
+    provider: { '@type': 'GovernmentOrganization', name: s.organisme },
+    areaServed: { '@type': 'Country', name: 'España' },
+    ...(s.import ? { offers: { '@type': 'Offer', price: s.import, priceCurrency: 'EUR' } } : {}),
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-2 text-sm text-slate-500 mb-6" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-brand-700 transition-colors">Inicio</Link>
+        <span aria-hidden>/</span>
+        <Link href="/subvenciones" className="hover:text-brand-700 transition-colors">Subvenciones</Link>
+        <span aria-hidden>/</span>
+        <span className="text-slate-700 truncate max-w-xs">{s.numBDNS}</span>
+      </nav>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Contenido principal */}
+        <div className="lg:col-span-2 space-y-6">
+          <div>
+            <div className="flex flex-wrap gap-2 mb-3">
+              <NivellBadge nivell={s.nivell} size="md" />
+              <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-sm font-medium ${colorEstat(s.estat)}`}>
+                {labelEstat(s.estat)}
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 leading-tight">{s.titol}</h1>
+            <p className="text-lg text-slate-500">{s.organisme}</p>
+          </div>
+
+          {s.descripcio && (
+            <div className="card p-6">
+              <h2 className="text-xs font-semibold text-slate-900 mb-3 uppercase tracking-wide">Descripción</h2>
+              <p className="text-slate-600 leading-relaxed">{s.descripcio}</p>
+            </div>
+          )}
+
+          {s.tipusBeneficiari.length > 0 && (
+            <div className="card p-6">
+              <h2 className="text-xs font-semibold text-slate-900 mb-3 uppercase tracking-wide">Beneficiarios</h2>
+              <div className="flex flex-wrap gap-2">
+                {s.tipusBeneficiari.map((t) => (
+                  <span key={t} className="rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 border border-brand-100">{t}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-3">
+            {s.url && (
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                Ver convocatoria oficial ↗
+              </a>
+            )}
+            <a href={bdnsUrl(s.numBDNS)} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+              Ver en la BDNS ↗
+            </a>
+          </div>
+        </div>
+
+        {/* Sidebar datos clave */}
+        <div className="space-y-4">
+          <div className="card p-5 space-y-4">
+            <h2 className="text-xs font-semibold text-slate-900 uppercase tracking-wide">Datos clave</h2>
+            <div className="space-y-3 divide-y divide-slate-100">
+              <div className="pt-0">
+                <p className="text-xs text-slate-500 mb-0.5">Importe</p>
+                <p className="text-xl font-bold text-brand-700">{formatImport(s.import)}</p>
+              </div>
+              <div className="pt-3">
+                <p className="text-xs text-slate-500 mb-0.5">Publicación</p>
+                <p className="text-sm font-medium text-slate-900">{formatData(s.dataPublicacio)}</p>
+              </div>
+              {s.dataFi && (
+                <div className="pt-3">
+                  <p className="text-xs text-slate-500 mb-0.5">Fecha límite</p>
+                  <p className="text-sm font-medium text-slate-900">{formatData(s.dataFi)}</p>
+                </div>
+              )}
+              <div className="pt-3">
+                <p className="text-xs text-slate-500 mb-1">Ámbito territorial</p>
+                <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${colorNivell(s.nivell)}`}>
+                  {labelNivell(s.nivell)}
+                </span>
+              </div>
+              {(s.comunitat || s.provincia) && (
+                <div className="pt-3">
+                  <p className="text-xs text-slate-500 mb-0.5">Localización</p>
+                  <p className="text-sm font-medium text-slate-900">
+                    {[s.provincia, s.comunitat].filter(Boolean).join(', ')}
+                  </p>
+                </div>
+              )}
+              <div className="pt-3">
+                <p className="text-xs text-slate-500 mb-0.5">Núm. BDNS</p>
+                <p className="font-mono text-sm text-slate-700">{s.numBDNS}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
+            <p className="text-xs font-semibold text-brand-800 mb-1">Política de Gasto</p>
+            <p className="text-2xl font-bold text-brand-700">336</p>
+            <p className="text-xs text-brand-600 mt-0.5">Fomento y apoyo del deporte</p>
+          </div>
+        </div>
+      </div>
+
+      {altres.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Subvenciones similares</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {altres.map((r) => <SubvencioCard key={r.id} subvencio={r} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,126 @@
+import type { Metadata } from 'next'
+import { getEstadistiques } from '@/lib/bdns'
+import { formatImport, labelNivell, colorNivell } from '@/lib/utils'
+import type { NivellAdmin } from '@/lib/types'
+
+export const revalidate = 3600
+
+export const metadata: Metadata = {
+  title: 'Estadísticas — Subvenciones deportivas en España',
+  description: 'Análisis estadístico de las subvenciones deportivas públicas en España: por nivel administrativo, comunidad autónoma e importes totales. Datos BDNS.',
+}
+
+export default async function EstadistiquesPage() {
+  const stats = await getEstadistiques()
+
+  const maxImportNivell = Math.max(...stats.porNivell.map((n) => n.import))
+  const maxImportCom    = Math.max(...stats.porComunitat.map((c) => c.import))
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-10">
+        <h1 className="text-3xl font-bold text-slate-900">Estadísticas</h1>
+        <p className="text-slate-500 mt-1.5">
+          Análisis de subvenciones deportivas en España · Política de Gasto 336 · BDNS/IGAE
+        </p>
+      </div>
+
+      {/* Resumen */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
+        {[
+          { label: 'Total subvenciones', value: String(stats.totalConvocatories + stats.totalConcesssions), icon: '📋' },
+          { label: 'Convocatorias',       value: String(stats.totalConvocatories), icon: '📢' },
+          { label: 'Concesiones',         value: String(stats.totalConcesssions),  icon: '✅' },
+          { label: 'Importe total',       value: formatImport(stats.importTotal),  icon: '💰' },
+        ].map((s) => (
+          <div key={s.label} className="card p-5 flex items-center gap-3">
+            <span className="text-2xl">{s.icon}</span>
+            <div>
+              <p className="text-xs text-slate-500">{s.label}</p>
+              <p className="text-xl font-bold text-slate-900">{s.value}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Por nivel administrativo */}
+        <div className="card p-6">
+          <h2 className="text-lg font-bold text-slate-900 mb-5">Por nivel administrativo</h2>
+          <div className="space-y-4">
+            {stats.porNivell.map((n) => (
+              <div key={n.nivell}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colorNivell(n.nivell as NivellAdmin)}`}>
+                    {labelNivell(n.nivell as NivellAdmin)}
+                  </span>
+                  <div className="text-right">
+                    <span className="text-sm font-semibold text-slate-900">{formatImport(n.import)}</span>
+                    <span className="text-xs text-slate-400 ml-2">({n.total} subv.)</span>
+                  </div>
+                </div>
+                <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-brand-600 transition-all duration-500"
+                    style={{ width: `${maxImportNivell > 0 ? (n.import / maxImportNivell) * 100 : 0}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Por comunidad autónoma */}
+        <div className="card p-6">
+          <h2 className="text-lg font-bold text-slate-900 mb-5">Por comunidad autónoma</h2>
+          <div className="space-y-3">
+            {stats.porComunitat.slice(0, 8).map((c) => (
+              <div key={c.comunitat}>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-sm text-slate-700 truncate mr-2">{c.comunitat}</span>
+                  <div className="text-right shrink-0">
+                    <span className="text-sm font-semibold text-slate-900">{formatImport(c.import)}</span>
+                    <span className="text-xs text-slate-400 ml-1.5">({c.total})</span>
+                  </div>
+                </div>
+                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                    style={{ width: `${maxImportCom > 0 ? (c.import / maxImportCom) * 100 : 0}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Organismos más activos */}
+        <div className="card p-6 lg:col-span-2">
+          <h2 className="text-lg font-bold text-slate-900 mb-5">Organismos más activos</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {stats.organismesMesActius.map((org, i) => (
+              <div key={org.nom} className="flex items-center gap-3 rounded-lg border border-slate-100 p-3">
+                <span className="text-lg font-bold text-slate-200 w-6 text-center shrink-0">{i + 1}</span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-800 truncate">{org.nom}</p>
+                  <p className="text-xs text-slate-400">{org.total} subvenciones</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Nota metodológica */}
+      <div className="mt-8 rounded-xl border border-brand-100 bg-brand-50 p-5">
+        <h3 className="text-sm font-semibold text-brand-900 mb-2">Nota metodológica</h3>
+        <p className="text-sm text-brand-700 leading-relaxed">
+          Los datos provienen de la <strong>Base de Datos Nacional de Subvenciones (BDNS)</strong> de la IGAE,
+          filtrados por la <strong>Política de Gasto 336</strong> — «Fomento y apoyo del deporte».
+          Por la Ley General de Subvenciones, todas las administraciones públicas están obligadas a publicar
+          sus ayudas en este sistema: Administración General del Estado, CCAA, Diputaciones y Ayuntamientos.
+        </p>
+      </div>
+    </div>
+  )
+}
