@@ -64,7 +64,7 @@ const jsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className="min-h-screen flex flex-col bg-slate-50">
+      <body className="min-h-screen flex flex-col bg-white">
         <Header />
         <main className="flex-1 w-full">{children}</main>
         <Footer />

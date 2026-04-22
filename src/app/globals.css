@@ -7,7 +7,7 @@
 :root {
   --brand: #1d4ed8;
   --brand-dark: #1e3a8a;
-  --bg: #f8fafc;
+  --bg: #ffffff;
 }
 
 * { box-sizing: border-box; }

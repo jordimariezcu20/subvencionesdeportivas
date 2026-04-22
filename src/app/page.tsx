@@ -22,34 +22,34 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 text-white">
+      <section className="bg-gradient-to-br from-brand-50 via-white to-slate-50 border-b border-slate-200">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blue-200 mb-6 border border-white/10">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-700 mb-6 border border-brand-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
               Datos en tiempo real · BDNS / IGAE España
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight mb-4">
+            <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight mb-4 text-slate-900">
               Todas las subvenciones{' '}
-              <span className="text-blue-300">deportivas</span>{' '}
+              <span className="text-brand-700">deportivas</span>{' '}
               de España
             </h1>
 
-            <p className="text-lg text-blue-100 mb-8 max-w-xl leading-relaxed">
+            <p className="text-lg text-slate-600 mb-8 max-w-xl leading-relaxed">
               Busca ayudas públicas para clubes, federaciones y entidades deportivas.
               Datos de la BDNS filtrados por{' '}
-              <strong className="text-white">Política de Gasto 336 — Fomento y apoyo del deporte</strong>.
+              <strong className="text-brand-800">Política de Gasto 336 — Fomento y apoyo del deporte</strong>.
             </p>
 
             <form action="/subvenciones" method="GET" className="flex gap-2 max-w-lg">
               <input
                 type="search" name="cerca"
                 placeholder="Busca por organismo, deporte, municipio…"
-                className="flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-blue-300 backdrop-blur-sm focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/20"
+                className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                 autoComplete="off"
               />
-              <button type="submit" className="shrink-0 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-700 hover:bg-blue-50 transition-colors">
+              <button type="submit" className="shrink-0 rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-800 transition-colors shadow-sm">
                 Buscar
               </button>
             </form>
@@ -62,12 +62,12 @@ export default async function HomePage() {
                 { label: 'Local',      href: '/subvenciones?nivell=local' },
               ].map((f) => (
                 <Link key={f.label} href={f.href}
-                  className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-blue-200 hover:bg-white/20 hover:text-white transition-colors">
+                  className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50 transition-colors">
                   {f.label}
                 </Link>
               ))}
               <Link href="/subvenciones?estat=convocatoria"
-                className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-400/20 transition-colors">
+                className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors">
                 ✓ Convocatorias abiertas
               </Link>
             </div>
@@ -107,10 +107,10 @@ export default async function HomePage() {
       </section>
 
       {/* ── Cómo funciona ────────────────────────────────────────────── */}
-      <section className="bg-brand-950 text-white">
+      <section className="bg-brand-50 border-y border-brand-100">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
-          <h2 className="text-2xl font-bold text-center mb-2">¿Cómo funciona?</h2>
-          <p className="text-blue-200 text-sm text-center mb-10 max-w-lg mx-auto">
+          <h2 className="text-2xl font-bold text-center text-slate-900 mb-2">¿Cómo funciona?</h2>
+          <p className="text-slate-500 text-sm text-center mb-10 max-w-lg mx-auto">
             Agregamos datos de todas las administraciones públicas en un único buscador.
           </p>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -119,10 +119,10 @@ export default async function HomePage() {
               { icon: '⚙️', title: 'Filtrado automático', body: 'Aplicamos el código funcional 336 (Fomento y apoyo del deporte) para mostrar solo subvenciones deportivas: clubes, federaciones y entidades.' },
               { icon: '🗺️', title: 'Cobertura nacional', body: 'Incluye CSD, todas las CCAA, diputaciones y ayuntamientos. Desde el Consejo Superior de Deportes hasta pequeños municipios de toda España.' },
             ].map((s) => (
-              <div key={s.title} className="rounded-xl border border-white/10 bg-white/5 p-6">
+              <div key={s.title} className="rounded-xl border border-brand-200 bg-white p-6 shadow-sm">
                 <div className="text-3xl mb-3">{s.icon}</div>
-                <h3 className="font-semibold text-white mb-2">{s.title}</h3>
-                <p className="text-sm text-blue-200 leading-relaxed">{s.body}</p>
+                <h3 className="font-semibold text-slate-900 mb-2">{s.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{s.body}</p>
               </div>
             ))}
           </div>
