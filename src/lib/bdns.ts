@@ -138,77 +138,48 @@ const MOCK: Subvencio[] = [
 ]
 
 // ─── BDNS API types ───────────────────────────────────────────────────────────
-interface BDNSConvocatoriaRaw {
+// Actual response shape from /convocatorias/busqueda and /concesiones/busqueda
+interface BDNSItemRaw {
+  id?: number
   numeroConvocatoria?: string | number
-  descripcion?: string
-  organo?: { descripcion?: string; nivelAdministracion?: string; [k: string]: unknown }
-  importeTotal?: number; importe?: number
-  fechaPublicacion?: string; fechaCierre?: string; fechaFin?: string
-  region?: { descripcion?: string }
-  provincia?: { descripcion?: string }
-  tiposBeneficiarios?: Array<{ descripcion?: string }>
-  urlBR?: string; url?: string
-  [k: string]: unknown
-}
-
-interface BDNSConcesionRaw {
   codConcesion?: string | number
-  convocatoria?: string
   descripcion?: string
-  nivel1?: string; nivel2?: string; nivel3?: string
-  importe?: number; importeAyuda?: number
+  descripcionLeng?: string | null
+  nivel1?: string   // "ESTADO" | "AUTONOMICA" | "LOCAL"
+  nivel2?: string   // CCAA / province / ministry
+  nivel3?: string   // specific organism name
+  fechaRecepcion?: string
   fechaConcesion?: string
-  instrumento?: { descripcion?: string }
-  beneficiario?: string
+  importe?: number
+  mrr?: boolean
   [k: string]: unknown
 }
 
-function mapNivell(nivelAdministracion?: string): NivellAdmin {
-  if (!nivelAdministracion) return 'estatal'
-  const n = nivelAdministracion.toUpperCase()
-  if (n === 'A') return 'autonomic'
-  if (n === 'L') return 'local'
-  // Diputaciones, Cabildos, Consejos Insulares → provincial
-  const low = nivelAdministracion.toLowerCase()
-  if (low.includes('prov') || low.includes('diput') || low.includes('insul') || low.includes('cabildo')) return 'provincial'
+function mapNivell(nivel1?: string): NivellAdmin {
+  if (!nivel1) return 'estatal'
+  const n = nivel1.toUpperCase()
+  if (n === 'AUTONOMICA' || n === 'AUTONÓMICA') return 'autonomic'
+  if (n === 'LOCAL') return 'local'
+  if (n.includes('PROV') || n.includes('DIPUT') || n.includes('INSUL') || n.includes('CABILDO')) return 'provincial'
   return 'estatal'
 }
 
-function mapConvocatoria(raw: BDNSConvocatoriaRaw): Subvencio {
-  const organo = raw.organo
+function mapItem(raw: BDNSItemRaw, estat: 'convocatoria' | 'concessio'): Subvencio {
+  const id = String(raw.numeroConvocatoria ?? raw.codConcesion ?? raw.id ?? Math.random())
+  const date = raw.fechaRecepcion ?? raw.fechaConcesion ?? new Date().toISOString()
   return {
-    id: String(raw.numeroConvocatoria ?? Math.random()),
-    numBDNS: String(raw.numeroConvocatoria ?? ''),
+    id,
+    numBDNS: id,
     titol: raw.descripcion ?? 'Sin título',
-    organisme: organo?.descripcion ?? 'Administración',
-    nivell: mapNivell(organo?.nivelAdministracion as string | undefined),
-    import: raw.importeTotal ?? raw.importe ?? null,
-    dataPublicacio: raw.fechaPublicacion ?? new Date().toISOString(),
-    dataFi: raw.fechaCierre ?? raw.fechaFin ?? null,
-    estat: 'convocatoria',
-    provincia: raw.provincia?.descripcion ?? null,
-    comunitat: raw.region?.descripcion ?? null,
-    url: raw.urlBR ?? raw.url ?? null,
-    descripcio: null,
-    tipusBeneficiari: raw.tiposBeneficiarios?.map((t) => t.descripcion ?? '').filter(Boolean) ?? [],
-    boletinUrl: raw.urlBR ?? null,
-  }
-}
-
-function mapConcesion(raw: BDNSConcesionRaw): Subvencio {
-  return {
-    id: String(raw.codConcesion ?? Math.random()),
-    numBDNS: String(raw.codConcesion ?? ''),
-    titol: raw.descripcion ?? raw.convocatoria ?? 'Sin título',
-    organisme: raw.nivel1 ?? raw.nivel2 ?? 'Administración',
-    nivell: mapNivell(undefined),
-    import: raw.importe ?? raw.importeAyuda ?? null,
-    dataPublicacio: raw.fechaConcesion ?? new Date().toISOString(),
+    organisme: raw.nivel3 ?? raw.nivel2 ?? 'Administración',
+    nivell: mapNivell(raw.nivel1),
+    import: raw.importe ?? null,
+    dataPublicacio: date,
     dataFi: null,
-    estat: 'concessio',
-    provincia: raw.nivel3 ?? null,
+    estat,
+    provincia: null,
     comunitat: raw.nivel2 ?? null,
-    url: null,
+    url: `https://www.infosubvenciones.es/bdnstrans/GE/es/convocatoria;idConvocatoria=${id}`,
     descripcio: null,
     tipusBeneficiari: [],
     boletinUrl: null,
@@ -225,16 +196,18 @@ async function fetchBDNS(
   endpoint: 'convocatorias/busqueda' | 'concesiones/busqueda',
   params: Record<string, string>,
 ): Promise<{ total: number; items: Subvencio[] }> {
+  const estat: 'convocatoria' | 'concessio' = endpoint === 'convocatorias/busqueda' ? 'convocatoria' : 'concessio'
   const url = new URL(`${BDNS_BASE}/${endpoint}`)
-  url.searchParams.set('finalidad', '336')   // Política de Gasto 336 = Deportes
+  // Base sports filter: "deporte" as keyword (BDNS API exposes no política de gasto filter)
+  const baseSearch = 'deporte'
+  const search = params.descripcion ? `${baseSearch} ${params.descripcion}` : baseSearch
+  url.searchParams.set('descripcion', search)
+  url.searchParams.set('descripcionTipoBusqueda', params.descripcionTipoBusqueda ?? '2')  // any word
   url.searchParams.set('page', params.page ?? '0')
   url.searchParams.set('pageSize', params.pageSize ?? '25')
-  if (params.descripcion) url.searchParams.set('descripcion', params.descripcion)
-  if (params.descripcionTipoBusqueda) url.searchParams.set('descripcionTipoBusqueda', params.descripcionTipoBusqueda)
   if (params.tipoAdministracion) url.searchParams.set('tipoAdministracion', params.tipoAdministracion)
   if (params.fechaDesde) url.searchParams.set('fechaDesde', params.fechaDesde)
   if (params.fechaHasta) url.searchParams.set('fechaHasta', params.fechaHasta)
-  if (params.regiones) url.searchParams.set('regiones', params.regiones)
 
   const res = await fetch(url.toString(), {
     headers: { Accept: 'application/json', 'User-Agent': 'Subvencionesdeportivas.com/1.0' },
@@ -243,15 +216,9 @@ async function fetchBDNS(
   if (!res.ok) throw new Error(`BDNS ${res.status}`)
 
   const data = await res.json()
-  const content: unknown[] = data.content ?? []
+  const content: BDNSItemRaw[] = data.content ?? []
   const total: number = data.totalElements ?? content.length
-
-  const isConvocatorias = endpoint === 'convocatorias/busqueda'
-  const items = isConvocatorias
-    ? (content as BDNSConvocatoriaRaw[]).map(mapConvocatoria)
-    : (content as BDNSConcesionRaw[]).map(mapConcesion)
-
-  return { total, items }
+  return { total, items: content.map((r) => mapItem(r, estat)) }
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
@@ -335,7 +302,7 @@ export async function getSubvencio(id: string): Promise<Subvencio | null> {
     const data = await res.json()
     const raw = Array.isArray(data) ? data[0] : data
     if (!raw) throw new Error('empty')
-    return mapConvocatoria(raw as BDNSConvocatoriaRaw)
+    return mapItem(raw as BDNSItemRaw, 'convocatoria')
   } catch {
     return MOCK.find((s) => s.id === id) ?? null
   }
