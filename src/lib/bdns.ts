@@ -310,14 +310,20 @@ export async function getSubvencio(id: string): Promise<Subvencio | null> {
 
 export async function getEstadistiques() {
   let all: Subvencio[] = []
+  let totalConvocatories = 0
+  let totalConcesssions = 0
   try {
     const [conv, conc] = await Promise.all([
       fetchBDNS('convocatorias/busqueda', { page: '0', pageSize: '100' }),
       fetchBDNS('concesiones/busqueda', { page: '0', pageSize: '100' }),
     ])
     all = [...conv.items, ...conc.items]
+    totalConvocatories = conv.total   // real total from API, not array length
+    totalConcesssions  = conc.total
   } catch {
     all = MOCK
+    totalConvocatories = MOCK.filter((s) => s.estat === 'convocatoria').length
+    totalConcesssions  = MOCK.filter((s) => s.estat === 'concessio').length
   }
   if (all.length === 0) all = MOCK
 
@@ -341,8 +347,8 @@ export async function getEstadistiques() {
   for (const s of all) orgMap[s.organisme] = (orgMap[s.organisme] ?? 0) + 1
 
   return {
-    totalConvocatories: all.filter((s) => s.estat === 'convocatoria').length,
-    totalConcesssions:  all.filter((s) => s.estat === 'concessio').length,
+    totalConvocatories,
+    totalConcesssions,
     importTotal,
     importMig: withImport.length ? importTotal / withImport.length : 0,
     organismesMesActius: Object.entries(orgMap)
