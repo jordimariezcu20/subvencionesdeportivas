@@ -292,15 +292,17 @@ export async function getSubvencions(filtres: FiltresSubvencions = {}): Promise<
 
 export async function getSubvencio(id: string): Promise<Subvencio | null> {
   try {
-    const url = new URL(`${BDNS_BASE}/convocatorias`)
+    const url = new URL(`${BDNS_BASE}/convocatorias/busqueda`)
     url.searchParams.set('numeroConvocatoria', id)
+    url.searchParams.set('page', '0')
+    url.searchParams.set('pageSize', '1')
     const res = await fetch(url.toString(), {
       headers: { Accept: 'application/json' },
       next: { revalidate: 3600 },
     })
     if (!res.ok) throw new Error('not found')
     const data = await res.json()
-    const raw = Array.isArray(data) ? data[0] : data
+    const raw = data.content?.[0]
     if (!raw) throw new Error('empty')
     return mapItem(raw as BDNSItemRaw, 'convocatoria')
   } catch {
