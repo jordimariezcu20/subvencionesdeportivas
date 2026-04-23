@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getSubvencio, getSubvencions } from '@/lib/bdns'
+import { getSubvencio, getSubvencions, getConcesionsByConvocatoria } from '@/lib/bdns'
 import { formatImport, formatData, labelNivell, colorNivell, labelEstat, colorEstat, bdnsUrl } from '@/lib/utils'
 import NivellBadge from '@/components/NivellBadge'
 import SubvencioCard from '@/components/SubvencioCard'
@@ -23,9 +23,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SubvencioPage({ params }: Props) {
   const { id } = await params
-  const [s, relacionades] = await Promise.all([
+  const [s, relacionades, concesions] = await Promise.all([
     getSubvencio(id),
     getSubvencions({ ordre: 'data_desc' }),
+    getConcesionsByConvocatoria(id),
   ])
   if (!s) notFound()
 
@@ -147,6 +148,57 @@ export default async function SubvencioPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      {concesions.total > 0 && (
+        <section className="mt-12">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">Beneficiarios</h2>
+              <p className="text-sm text-slate-500 mt-0.5">
+                {concesions.total} entidad{concesions.total !== 1 ? 'es' : ''} recibieron esta subvención
+              </p>
+            </div>
+            {concesions.total > 50 && (
+              <span className="text-xs text-slate-400">Mostrando 50 de {concesions.total}</span>
+            )}
+          </div>
+          <div className="card overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="text-left px-4 py-3 font-semibold text-slate-700">Beneficiario</th>
+                  <th className="text-left px-4 py-3 font-semibold text-slate-700 hidden sm:table-cell">NIF</th>
+                  <th className="text-right px-4 py-3 font-semibold text-slate-700">Importe</th>
+                  <th className="text-left px-4 py-3 font-semibold text-slate-700 hidden md:table-cell">Fecha</th>
+                  <th className="px-4 py-3 hidden lg:table-cell" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {concesions.items.map((b) => (
+                  <tr key={b.codConcesion} className="hover:bg-slate-50 transition-colors">
+                    <td className="px-4 py-3 font-medium text-slate-900">{b.nom}</td>
+                    <td className="px-4 py-3 text-slate-500 font-mono text-xs hidden sm:table-cell">{b.nif ?? '—'}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-brand-700 whitespace-nowrap">
+                      {b.importe != null ? formatImport(b.importe) : '—'}
+                    </td>
+                    <td className="px-4 py-3 text-slate-500 hidden md:table-cell">
+                      {b.fechaConcesion ? formatData(b.fechaConcesion) : '—'}
+                    </td>
+                    <td className="px-4 py-3 hidden lg:table-cell">
+                      {b.urlBR && (
+                        <a href={b.urlBR} target="_blank" rel="noopener noreferrer"
+                          className="text-xs text-brand-600 hover:text-brand-800 hover:underline">
+                          Fuente ↗
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {altres.length > 0 && (
         <section className="mt-12">

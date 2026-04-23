@@ -310,6 +310,55 @@ export async function getSubvencio(id: string): Promise<Subvencio | null> {
   }
 }
 
+export interface Beneficiari {
+  codConcesion: string
+  beneficiario: string   // raw "NIF NOMBRE"
+  nom: string            // clean name without NIF
+  nif: string | null
+  importe: number | null
+  fechaConcesion: string
+  urlBR: string | null
+}
+
+export async function getConcesionsByConvocatoria(
+  numeroConvocatoria: string,
+  pagina = 0,
+): Promise<{ total: number; items: Beneficiari[] }> {
+  try {
+    const url = new URL(`${BDNS_BASE}/concesiones/busqueda`)
+    url.searchParams.set('numeroConvocatoria', numeroConvocatoria)
+    url.searchParams.set('page', String(pagina))
+    url.searchParams.set('pageSize', '50')
+    const res = await fetch(url.toString(), {
+      headers: { Accept: 'application/json' },
+      next: { revalidate: 3600 },
+    })
+    if (!res.ok) throw new Error(`BDNS ${res.status}`)
+    const data = await res.json()
+    const content: BDNSItemRaw[] = data.content ?? []
+    const total: number = data.totalElements ?? content.length
+    const items: Beneficiari[] = content.map((r) => {
+      const raw = (r.beneficiario as string | undefined) ?? ''
+      const spaceIdx = raw.indexOf(' ')
+      const looksLikeNif = spaceIdx > 0 && spaceIdx <= 10
+      const nif = looksLikeNif ? raw.slice(0, spaceIdx) : null
+      const nom = looksLikeNif ? raw.slice(spaceIdx + 1) : raw
+      return {
+        codConcesion: String(r.codConcesion ?? r.id ?? ''),
+        beneficiario: raw,
+        nom: nom || raw,
+        nif,
+        importe: (r.importe as number | undefined) ?? null,
+        fechaConcesion: (r.fechaConcesion as string | undefined) ?? '',
+        urlBR: (r.urlBR as string | undefined) ?? null,
+      }
+    })
+    return { total, items }
+  } catch {
+    return { total: 0, items: [] }
+  }
+}
+
 export async function getEstadistiques() {
   let all: Subvencio[] = []
   let totalConvocatories = 0
