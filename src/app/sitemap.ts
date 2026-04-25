@@ -7,7 +7,6 @@ const BASE = 'https://subvencionesdeportivas.com'
 export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Static pages
   const static_: MetadataRoute.Sitemap = [
     { url: BASE,                   lastModified: new Date(), changeFrequency: 'daily',   priority: 1.0 },
     { url: `${BASE}/subvenciones`, lastModified: new Date(), changeFrequency: 'hourly',  priority: 0.9 },
@@ -15,18 +14,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/sobre`,        lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
   ]
 
-  // Dynamic grant pages — fetch recent convocatorias
+  // Fetch 3 pages × 25 = up to 75 recent grants
   let dynamic: MetadataRoute.Sitemap = []
   try {
-    const { resultats } = await getSubvencions({ ordre: 'data_desc', pagina: 0 })
-    dynamic = resultats.map((s) => ({
-      url: `${BASE}${subvencioUrl(s.numBDNS, s.titol)}`,
-      lastModified: s.dataPublicacio ? new Date(s.dataPublicacio) : new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.6,
-    }))
+    const pages = await Promise.all([
+      getSubvencions({ ordre: 'data_desc', pagina: 0 }),
+      getSubvencions({ ordre: 'data_desc', pagina: 1 }),
+      getSubvencions({ ordre: 'data_desc', pagina: 2 }),
+    ])
+    const seen = new Set<string>()
+    for (const { resultats } of pages) {
+      for (const s of resultats) {
+        if (seen.has(s.numBDNS)) continue
+        seen.add(s.numBDNS)
+        dynamic.push({
+          url: `${BASE}${subvencioUrl(s.numBDNS, s.titol)}`,
+          lastModified: s.dataPublicacio ? new Date(s.dataPublicacio) : new Date(),
+          changeFrequency: 'weekly',
+          priority: 0.6,
+        })
+      }
+    }
   } catch {
-    // silently skip dynamic entries if API fails
+    // skip dynamic entries if API fails
   }
 
   return [...static_, ...dynamic]
