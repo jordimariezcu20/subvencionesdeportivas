@@ -5,8 +5,19 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['@vercel/analytics'],
   },
 
-  // NOTE: www ↔ non-www redirect is handled by Vercel dashboard (Domains settings),
-  // NOT here — adding it here conflicts with Vercel's own redirect and creates a loop.
+  // www → non-www permanent redirect (308)
+  // IMPORTANT: in Vercel dashboard, do NOT configure a domain redirect for www
+  // — let this rule handle it to ensure 308 (permanent) instead of 307 (temporary)
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.subvencionesdeportivas.com' }],
+        destination: 'https://subvencionesdeportivas.com/:path*',
+        permanent: true,
+      },
+    ]
+  },
 
   // Security + SEO headers
   async headers() {
