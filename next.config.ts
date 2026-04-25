@@ -5,17 +5,8 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['@vercel/analytics'],
   },
 
-  // Redirect www → non-www (canonical domain)
-  async redirects() {
-    return [
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'www.subvencionesdeportivas.com' }],
-        destination: 'https://subvencionesdeportivas.com/:path*',
-        permanent: true,
-      },
-    ]
-  },
+  // NOTE: www ↔ non-www redirect is handled by Vercel dashboard (Domains settings),
+  // NOT here — adding it here conflicts with Vercel's own redirect and creates a loop.
 
   // Security + SEO headers
   async headers() {
@@ -31,7 +22,6 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Prevent search engines from indexing API routes
         source: '/api/(.*)',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
