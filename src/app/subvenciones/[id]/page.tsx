@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getSubvencio, getSubvencions, getConcesionsByConvocatoria } from '@/lib/bdns'
-import { formatImport, formatData, labelNivell, colorNivell, labelEstat, colorEstat, bdnsUrl } from '@/lib/utils'
+import { formatImport, formatData, labelNivell, colorNivell, labelEstat, colorEstat, bdnsUrl, subvencioUrl, extractId } from '@/lib/utils'
 import NivellBadge from '@/components/NivellBadge'
 import SubvencioCard from '@/components/SubvencioCard'
 import { BASE_URL, SITE_NAME } from '../../layout'
@@ -13,19 +13,21 @@ type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const s = await getSubvencio(id)
+  const numBDNS = extractId(id)
+  const s = await getSubvencio(numBDNS)
   if (!s) return { title: 'Subvención no encontrada' }
   const desc = s.descripcio
     ?? `Subvención deportiva de ${s.organisme}${s.import ? `. Importe: ${formatImport(s.import)}` : ''}. Publicada en la BDNS (núm. ${s.numBDNS}).`
+  const canonical = `${BASE_URL}${subvencioUrl(s.numBDNS, s.titol)}`
   return {
     title: s.titol,
     description: desc,
-    alternates: { canonical: `${BASE_URL}/subvenciones/${id}` },
+    alternates: { canonical },
     openGraph: {
       title: `${s.titol} · ${SITE_NAME}`,
       description: desc,
       type: 'article',
-      url: `${BASE_URL}/subvenciones/${id}`,
+      url: canonical,
       images: [{ url: `${BASE_URL}/og.png`, width: 1200, height: 630 }],
     },
   }
@@ -33,18 +35,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SubvencioPage({ params }: Props) {
   const { id } = await params
+  const numBDNS = extractId(id)
   const [s, relacionades, concesions] = await Promise.all([
-    getSubvencio(id),
+    getSubvencio(numBDNS),
     getSubvencions({ ordre: 'data_desc' }),
-    getConcesionsByConvocatoria(id),
+    getConcesionsByConvocatoria(numBDNS),
   ])
   if (!s) notFound()
 
   const altres = relacionades.resultats
-    .filter((r) => r.id !== id && r.nivell === s.nivell)
+    .filter((r) => r.id !== numBDNS && r.nivell === s.nivell)
     .slice(0, 3)
 
-  const pageUrl = `${BASE_URL}/subvenciones/${id}`
+  const pageUrl = `${BASE_URL}${subvencioUrl(s.numBDNS, s.titol)}`
 
   const jsonLd = [
     {

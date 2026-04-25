@@ -5,7 +5,7 @@ import NivellBadge from './NivellBadge'
 
 export default function SubvencioCard({ subvencio: s }: { subvencio: Subvencio }) {
   return (
-    <Link href={subvencioUrl(s.id)} className="card-hover block p-5 no-underline group">
+    <Link href={subvencioUrl(s.id, s.titol)} className="card-hover block p-5 no-underline group">
       <div className="flex flex-wrap items-start gap-2 mb-3">
         <NivellBadge nivell={s.nivell} />
         <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${colorEstat(s.estat)}`}>

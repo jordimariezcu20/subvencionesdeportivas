@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getSubvencions } from '@/lib/bdns'
+import { subvencioUrl } from '@/lib/utils'
 
 const BASE = 'https://subvencionesdeportivas.com'
 
@@ -19,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const { resultats } = await getSubvencions({ ordre: 'data_desc', pagina: 0 })
     dynamic = resultats.map((s) => ({
-      url: `${BASE}/subvenciones/${s.numBDNS}`,
+      url: `${BASE}${subvencioUrl(s.numBDNS, s.titol)}`,
       lastModified: s.dataPublicacio ? new Date(s.dataPublicacio) : new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.6,

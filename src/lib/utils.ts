@@ -49,10 +49,44 @@ export function colorEstat(estat: EstatSubvencio): string {
     : 'bg-slate-100 text-slate-600 border border-slate-200'
 }
 
-export function subvencioUrl(id: string): string {
-  return `/subvenciones/${id}`
+/**
+ * Converts a grant title into a URL-safe slug.
+ * e.g. "Ayudas para Clubes Deportivos 2026" → "ayudas-para-clubes-deportivos-2026"
+ */
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')                        // decompose accents: á → a + ́
+    .replace(/[̀-ͯ]/g, '')         // strip accent marks
+    .replace(/[^a-z0-9\s-]/g, '')           // remove non-alphanumeric
+    .trim()
+    .replace(/\s+/g, '-')                    // spaces → hyphens
+    .replace(/-+/g, '-')                     // collapse multiple hyphens
+    .slice(0, 80)                            // max 80 chars
+    .replace(/-$/, '')                       // no trailing hyphen
+}
+
+/**
+ * Builds the internal URL for a grant page.
+ * Format: /subvenciones/[numBDNS]-[slug]
+ * e.g. /subvenciones/900849-club-deportivo-cuarte-futbol-base
+ */
+export function subvencioUrl(id: string, titol?: string): string {
+  if (!titol) return `/subvenciones/${id}`
+  const slug = slugify(titol)
+  return slug ? `/subvenciones/${id}-${slug}` : `/subvenciones/${id}`
+}
+
+/**
+ * Extracts the numeric BDNS ID from a slug-based route param.
+ * "900849-club-deportivo-cuarte" → "900849"
+ * "900849" → "900849"
+ */
+export function extractId(param: string): string {
+  const match = /^(\d+)/.exec(param)
+  return match ? match[1] : param
 }
 
 export function bdnsUrl(numBDNS: string): string {
-  return `https://www.pap.hacienda.gob.es/bdnstrans/GE/es/convocatoria;idConvocatoria=${numBDNS}`
+  return `https://www.infosubvenciones.es/bdnstrans/GE/es/convocatoria;idConvocatoria=${numBDNS}`
 }
