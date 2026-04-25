@@ -5,8 +5,8 @@ import Footer from '@/components/Footer'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 
-const BASE_URL  = 'https://subvencionesdeportivas.com'
-const SITE_NAME = 'SubvDeportivas.com'
+export const BASE_URL  = 'https://subvencionesdeportivas.com'
+export const SITE_NAME = 'SubvDeportivas.com'
 const DESC = 'Buscador de subvenciones y ayudas públicas del ámbito deportivo en España. Datos oficiales de la BDNS (IGAE), filtrados por Política de Gasto 336 — Fomento y apoyo del deporte.'
 
 export const metadata: Metadata = {
@@ -21,9 +21,11 @@ export const metadata: Metadata = {
     'subvenciones clubes deportivos', 'ayudas federaciones deportivas',
     'convocatorias deporte', 'financiación deporte', 'IGAE subvenciones',
     'política de gasto 336', 'ayudas públicas deporte',
+    'subvenciones federaciones', 'ayudas municipales deporte',
   ],
   authors: [{ name: SITE_NAME, url: BASE_URL }],
   creator: SITE_NAME,
+  publisher: SITE_NAME,
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
@@ -31,35 +33,46 @@ export const metadata: Metadata = {
     url: BASE_URL,
     title: `${SITE_NAME} — Subvenciones deportivas en España`,
     description: DESC,
-    images: [{ url: `${BASE_URL}/og.png`, width: 1200, height: 630, alt: SITE_NAME }],
+    images: [{ url: `${BASE_URL}/og.png`, width: 1200, height: 630, alt: `${SITE_NAME} — Buscador de subvenciones deportivas` }],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${SITE_NAME} — Subvenciones deportivas en España`,
     description: DESC,
+    images: [`${BASE_URL}/og.png`],
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },
+    googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large', 'max-video-preview': -1 },
   },
-  alternates: { canonical: BASE_URL },
+  // canonical is set per-page — no global canonical here to avoid wrong inheritance
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: SITE_NAME,
-  url: BASE_URL,
-  description: DESC,
-  inLanguage: 'es',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: { '@type': 'EntryPoint', urlTemplate: `${BASE_URL}/subvenciones?cerca={search_term_string}` },
-    'query-input': 'required name=search_term_string',
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: BASE_URL,
+    description: DESC,
+    inLanguage: 'es',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${BASE_URL}/subvenciones?cerca={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
   },
-  publisher: { '@type': 'Organization', name: SITE_NAME, url: BASE_URL },
-}
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: BASE_URL,
+    description: DESC,
+    logo: { '@type': 'ImageObject', url: `${BASE_URL}/og.png` },
+    sameAs: [],
+  },
+]
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

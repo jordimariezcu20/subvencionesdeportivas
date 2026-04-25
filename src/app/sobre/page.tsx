@@ -1,14 +1,35 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { BASE_URL, SITE_NAME } from '../layout'
 
 export const metadata: Metadata = {
-  title: 'Sobre el proyecto',
-  description: 'Información sobre SubvDeportivas.com, buscador de subvenciones deportivas en España basado en datos oficiales de la BDNS (IGAE).',
+  title: 'Sobre el proyecto — Buscador de subvenciones deportivas',
+  description: 'Información sobre SubvDeportivas.com, buscador especializado de subvenciones deportivas en España con datos oficiales de la BDNS (IGAE). Transparencia en la financiación pública del deporte.',
+  alternates: { canonical: `${BASE_URL}/sobre` },
+  openGraph: { url: `${BASE_URL}/sobre` },
+}
+
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `Sobre ${SITE_NAME}`,
+  url: `${BASE_URL}/sobre`,
+  inLanguage: 'es',
+  description: 'Buscador especializado de subvenciones y ayudas públicas del ámbito deportivo en España, con datos oficiales de la Base de Datos Nacional de Subvenciones (BDNS/IGAE).',
+  about: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: BASE_URL,
+    description: 'Plataforma de transparencia para la financiación pública del deporte español.',
+    knowsAbout: ['subvenciones deportivas', 'BDNS', 'IGAE', 'Política de Gasto 336', 'ayudas públicas deporte España'],
+  },
 }
 
 export default function SobrePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }} />
+
       <h1 className="text-3xl font-bold text-slate-900 mb-2">Sobre el proyecto</h1>
       <p className="text-slate-500 mb-10">Transparencia en la financiación pública del deporte español</p>
 
@@ -27,7 +48,7 @@ export default function SobrePage() {
           <h2 className="text-xl font-bold text-slate-900 mb-3">Fuente de datos</h2>
           <p className="mb-4">
             Todos los datos provienen de la{' '}
-            <a href="https://www.pap.hacienda.gob.es/bdnstrans/GE/es/index" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-medium hover:underline">
+            <a href="https://www.infosubvenciones.es/bdnstrans/GE/es/index" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-medium hover:underline">
               Base de Datos Nacional de Subvenciones (BDNS)
             </a>{' '}
             gestionada por la Intervención General de la Administración del Estado (IGAE).
@@ -79,7 +100,7 @@ export default function SobrePage() {
               ['Next.js 15',       'Framework web con App Router y SSR/ISR'],
               ['Vercel',           'Despliegue y analytics'],
               ['Tailwind CSS',     'Diseño responsive mobile-first'],
-              ['BDNS API (IGAE)',  'Fuente de datos oficial'],
+              ['BDNS API (IGAE)',  'Fuente de datos oficial · infosubvenciones.es'],
             ].map(([tech, desc]) => (
               <li key={tech} className="flex items-start gap-2">
                 <span className="font-semibold text-slate-800 shrink-0">{tech}:</span>
@@ -93,7 +114,7 @@ export default function SobrePage() {
       <div className="mt-10 flex flex-wrap gap-3">
         <Link href="/subvenciones" className="btn-primary">Ir al buscador</Link>
         <a
-          href="https://www.pap.hacienda.gob.es/bdnstrans/GE/es/index"
+          href="https://www.infosubvenciones.es/bdnstrans/GE/es/index"
           target="_blank" rel="noopener noreferrer"
           className="btn-secondary"
         >

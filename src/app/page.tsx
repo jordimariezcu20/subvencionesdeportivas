@@ -4,12 +4,42 @@ import { getSubvencions, getEstadistiques } from '@/lib/bdns'
 import SubvencioCard from '@/components/SubvencioCard'
 import StatsCard from '@/components/StatsCard'
 import { formatImport } from '@/lib/utils'
+import { BASE_URL } from './layout'
 
 export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Subvenciones deportivas en España — Buscador BDNS',
-  description: 'Encuentra todas las subvenciones y ayudas públicas del ámbito deportivo en España: CSD, CCAA, diputaciones y ayuntamientos. Datos oficiales BDNS/IGAE.',
+  description: 'Encuentra todas las subvenciones y ayudas públicas del ámbito deportivo en España: CSD, CCAA, diputaciones y ayuntamientos. Datos oficiales BDNS/IGAE actualizados.',
+  alternates: { canonical: BASE_URL },
+  openGraph: { url: BASE_URL },
+}
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: '¿Qué subvenciones deportivas puedo encontrar aquí?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Todas las subvenciones y ayudas públicas del ámbito deportivo publicadas en la Base de Datos Nacional de Subvenciones (BDNS): desde el Consejo Superior de Deportes hasta ayuntamientos, pasando por CCAA y diputaciones.' },
+    },
+    {
+      '@type': 'Question',
+      name: '¿Con qué frecuencia se actualizan los datos?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Los datos se sincronizan con la BDNS (IGAE) cada hora. La BDNS es el registro oficial donde todas las administraciones públicas están obligadas por ley a publicar sus convocatorias y concesiones.' },
+    },
+    {
+      '@type': 'Question',
+      name: '¿Qué es la Política de Gasto 336?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Es el código de clasificación funcional del presupuesto público español para el área "Fomento y apoyo del deporte". Filtramos exclusivamente las subvenciones deportivas de entre los más de 600.000 registros de la BDNS.' },
+    },
+    {
+      '@type': 'Question',
+      name: '¿Quién puede solicitar estas subvenciones?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Depende de cada convocatoria. Los beneficiarios habituales son clubes deportivos, federaciones, asociaciones, ayuntamientos, diputaciones y, en algunos casos, deportistas individuales de alto rendimiento.' },
+    },
+  ],
 }
 
 export default async function HomePage() {
@@ -21,12 +51,14 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="bg-gradient-to-br from-brand-50 via-white to-slate-50 border-b border-slate-200">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-700 mb-6 border border-brand-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" aria-hidden="true" />
               Datos en tiempo real · BDNS / IGAE España
             </div>
 
@@ -42,8 +74,10 @@ export default async function HomePage() {
               <strong className="text-brand-800">Política de Gasto 336 — Fomento y apoyo del deporte</strong>.
             </p>
 
-            <form action="/subvenciones" method="GET" className="flex gap-2 max-w-lg">
+            <form action="/subvenciones" method="GET" className="flex gap-2 max-w-lg" role="search">
+              <label htmlFor="hero-search" className="sr-only">Buscar subvenciones deportivas</label>
               <input
+                id="hero-search"
                 type="search" name="cerca"
                 placeholder="Busca por organismo, deporte, municipio…"
                 className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
@@ -54,7 +88,7 @@ export default async function HomePage() {
               </button>
             </form>
 
-            <div className="flex flex-wrap gap-2 mt-4">
+            <nav className="flex flex-wrap gap-2 mt-4" aria-label="Filtros rápidos">
               {[
                 { label: 'Estatal',    href: '/subvenciones?nivell=estatal' },
                 { label: 'Autonómica', href: '/subvenciones?nivell=autonomic' },
@@ -70,13 +104,13 @@ export default async function HomePage() {
                 className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors">
                 ✓ Convocatorias abiertas
               </Link>
-            </div>
+            </nav>
           </div>
         </div>
       </section>
 
       {/* ── Stats bar ───────────────────────────────────────────────── */}
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-slate-200 bg-white" aria-label="Estadísticas de subvenciones deportivas">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <StatsCard label="Convocatorias activas" value={String(stats.totalConvocatories)} icon="📢" color="emerald" />
@@ -120,7 +154,7 @@ export default async function HomePage() {
               { icon: '🗺️', title: 'Cobertura nacional', body: 'Incluye CSD, todas las CCAA, diputaciones y ayuntamientos. Desde el Consejo Superior de Deportes hasta pequeños municipios de toda España.' },
             ].map((s) => (
               <div key={s.title} className="rounded-xl border border-brand-200 bg-white p-6 shadow-sm">
-                <div className="text-3xl mb-3">{s.icon}</div>
+                <div className="text-3xl mb-3" aria-hidden="true">{s.icon}</div>
                 <h3 className="font-semibold text-slate-900 mb-2">{s.title}</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">{s.body}</p>
               </div>

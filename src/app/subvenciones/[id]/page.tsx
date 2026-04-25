@@ -5,6 +5,7 @@ import { getSubvencio, getSubvencions, getConcesionsByConvocatoria } from '@/lib
 import { formatImport, formatData, labelNivell, colorNivell, labelEstat, colorEstat, bdnsUrl } from '@/lib/utils'
 import NivellBadge from '@/components/NivellBadge'
 import SubvencioCard from '@/components/SubvencioCard'
+import { BASE_URL, SITE_NAME } from '../../layout'
 
 export const revalidate = 3600
 
@@ -14,10 +15,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const s = await getSubvencio(id)
   if (!s) return { title: 'Subvención no encontrada' }
+  const desc = s.descripcio
+    ?? `Subvención deportiva de ${s.organisme}${s.import ? `. Importe: ${formatImport(s.import)}` : ''}. Publicada en la BDNS (núm. ${s.numBDNS}).`
   return {
     title: s.titol,
-    description: s.descripcio ?? `Subvención deportiva de ${s.organisme}. Importe: ${formatImport(s.import)}.`,
-    openGraph: { title: s.titol, description: s.descripcio ?? undefined, type: 'article' },
+    description: desc,
+    alternates: { canonical: `${BASE_URL}/subvenciones/${id}` },
+    openGraph: {
+      title: `${s.titol} · ${SITE_NAME}`,
+      description: desc,
+      type: 'article',
+      url: `${BASE_URL}/subvenciones/${id}`,
+      images: [{ url: `${BASE_URL}/og.png`, width: 1200, height: 630 }],
+    },
   }
 }
 
@@ -34,15 +44,32 @@ export default async function SubvencioPage({ params }: Props) {
     .filter((r) => r.id !== id && r.nivell === s.nivell)
     .slice(0, 3)
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'GovernmentService',
-    name: s.titol,
-    description: s.descripcio,
-    provider: { '@type': 'GovernmentOrganization', name: s.organisme },
-    areaServed: { '@type': 'Country', name: 'España' },
-    ...(s.import ? { offers: { '@type': 'Offer', price: s.import, priceCurrency: 'EUR' } } : {}),
-  }
+  const pageUrl = `${BASE_URL}/subvenciones/${id}`
+
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'GovernmentService',
+      name: s.titol,
+      description: s.descripcio ?? undefined,
+      url: pageUrl,
+      provider: { '@type': 'GovernmentOrganization', name: s.organisme },
+      areaServed: { '@type': 'Country', name: 'España' },
+      inLanguage: 'es',
+      ...(s.import ? { offers: { '@type': 'Offer', price: s.import, priceCurrency: 'EUR' } } : {}),
+      ...(s.dataPublicacio ? { datePublished: s.dataPublicacio } : {}),
+      ...(s.dataFi ? { expires: s.dataFi } : {}),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio',        item: BASE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Subvenciones',  item: `${BASE_URL}/subvenciones` },
+        { '@type': 'ListItem', position: 3, name: s.titol,         item: pageUrl },
+      ],
+    },
+  ]
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8">
@@ -51,9 +78,9 @@ export default async function SubvencioPage({ params }: Props) {
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-slate-500 mb-6" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-brand-700 transition-colors">Inicio</Link>
-        <span aria-hidden>/</span>
+        <span aria-hidden="true">/</span>
         <Link href="/subvenciones" className="hover:text-brand-700 transition-colors">Subvenciones</Link>
-        <span aria-hidden>/</span>
+        <span aria-hidden="true">/</span>
         <span className="text-slate-700 truncate max-w-xs">{s.numBDNS}</span>
       </nav>
 
@@ -102,7 +129,7 @@ export default async function SubvencioPage({ params }: Props) {
         </div>
 
         {/* Sidebar datos clave */}
-        <div className="space-y-4">
+        <aside className="space-y-4">
           <div className="card p-5 space-y-4">
             <h2 className="text-xs font-semibold text-slate-900 uppercase tracking-wide">Datos clave</h2>
             <div className="space-y-3 divide-y divide-slate-100">
@@ -146,11 +173,11 @@ export default async function SubvencioPage({ params }: Props) {
             <p className="text-2xl font-bold text-brand-700">336</p>
             <p className="text-xs text-brand-600 mt-0.5">Fomento y apoyo del deporte</p>
           </div>
-        </div>
+        </aside>
       </div>
 
       {concesions.total > 0 && (
-        <section className="mt-12">
+        <section className="mt-12" aria-label="Entidades que recibieron esta subvención">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-xl font-bold text-slate-900">Beneficiarios</h2>
@@ -166,11 +193,11 @@ export default async function SubvencioPage({ params }: Props) {
             <table className="w-full text-sm">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="text-left px-4 py-3 font-semibold text-slate-700">Beneficiario</th>
-                  <th className="text-left px-4 py-3 font-semibold text-slate-700 hidden sm:table-cell">NIF</th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-700">Importe</th>
-                  <th className="text-left px-4 py-3 font-semibold text-slate-700 hidden md:table-cell">Fecha</th>
-                  <th className="px-4 py-3 hidden lg:table-cell" />
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-slate-700">Beneficiario</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-slate-700 hidden sm:table-cell">NIF</th>
+                  <th scope="col" className="text-right px-4 py-3 font-semibold text-slate-700">Importe</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-slate-700 hidden md:table-cell">Fecha</th>
+                  <th scope="col" className="px-4 py-3 hidden lg:table-cell" aria-label="Fuente" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
