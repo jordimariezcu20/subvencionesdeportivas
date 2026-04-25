@@ -38,7 +38,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-slate-500">
               <li>
                 <a
-                  href="https://www.pap.hacienda.gob.es/bdnstrans/GE/es/index"
+                  href="https://www.infosubvenciones.es/bdnstrans/GE/es/index"
                   target="_blank" rel="noopener noreferrer"
                   className="hover:text-brand-700 transition-colors"
                 >
@@ -47,7 +47,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://www.pap.hacienda.gob.es/bdnstrans/GE/es/descargas"
+                  href="https://www.infosubvenciones.es/bdnstrans/GE/es/descargas"
                   target="_blank" rel="noopener noreferrer"
                   className="hover:text-brand-700 transition-colors"
                 >
