@@ -16,13 +16,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const numBDNS = extractId(id)
   const s = await getSubvencio(numBDNS)
   if (!s) return { title: 'Subvención no encontrada' }
+  const isTitled = s.titol !== 'Sin título'
   const desc = s.descripcio
     ?? `Subvención deportiva de ${s.organisme}${s.import ? `. Importe: ${formatImport(s.import)}` : ''}. Publicada en la BDNS (núm. ${s.numBDNS}).`
   const canonical = `${BASE_URL}${subvencioUrl(s.numBDNS, s.titol)}`
   return {
     title: s.titol,
     description: desc,
-    alternates: { canonical },
+    robots: isTitled ? { index: true, follow: true } : { index: false, follow: false },
+    alternates: isTitled ? { canonical } : {},
     openGraph: {
       title: `${s.titol} · ${SITE_NAME}`,
       description: desc,

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { getEstadistiques } from '@/lib/bdns'
 import { formatImport, labelNivell, colorNivell } from '@/lib/utils'
 import type { NivellAdmin } from '@/lib/types'
@@ -118,20 +119,31 @@ export default async function EstadistiquesPage() {
           <h2 className="text-lg font-bold text-slate-900 mb-5">Organismos más activos</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {stats.organismesMesActius.map((org, i) => (
-              <div key={org.nom} className="flex items-center gap-3 rounded-lg border border-slate-100 p-3">
+              <Link
+                key={org.nom}
+                href={`/subvenciones?cerca=${encodeURIComponent(org.nom)}`}
+                className="flex items-center gap-3 rounded-lg border border-slate-100 p-3 hover:border-brand-200 hover:bg-brand-50 transition-colors"
+              >
                 <span className="text-lg font-bold text-slate-200 w-6 text-center shrink-0" aria-hidden="true">{i + 1}</span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-slate-800 truncate">{org.nom}</p>
-                  <p className="text-xs text-slate-400">{org.total} subvenciones</p>
+                  <p className="text-xs text-slate-400">{org.total} subvenciones deportivas</p>
                 </div>
-              </div>
+                <span className="text-xs text-brand-600 shrink-0">Ver →</span>
+              </Link>
             ))}
           </div>
         </div>
       </div>
 
+      {/* CTA */}
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/subvenciones" className="btn-primary">Ver todas las subvenciones deportivas</Link>
+        <Link href="/subvenciones?estat=convocatoria" className="btn-secondary">Convocatorias abiertas ahora</Link>
+      </div>
+
       {/* Nota metodológica */}
-      <div className="mt-8 rounded-xl border border-brand-100 bg-brand-50 p-5">
+      <div className="mt-6 rounded-xl border border-brand-100 bg-brand-50 p-5">
         <h3 className="text-sm font-semibold text-brand-900 mb-2">Nota metodológica</h3>
         <p className="text-sm text-brand-700 leading-relaxed">
           Los datos provienen de la <strong>Base de Datos Nacional de Subvenciones (BDNS)</strong> de la IGAE,

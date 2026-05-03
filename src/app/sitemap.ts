@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const { resultats } of pages) {
       for (const s of resultats) {
         if (seen.has(s.numBDNS)) continue
+        if (s.titol === 'Sin título') continue   // skip untitled — bad for SEO
         seen.add(s.numBDNS)
         dynamic.push({
           url: `${BASE}${subvencioUrl(s.numBDNS, s.titol)}`,

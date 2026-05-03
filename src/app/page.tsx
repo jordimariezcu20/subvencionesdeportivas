@@ -128,7 +128,7 @@ export default async function HomePage() {
             <h2 className="text-2xl font-bold text-slate-900">Últimas subvenciones</h2>
             <p className="text-sm text-slate-500 mt-0.5">Las más recientes publicadas en la BDNS</p>
           </div>
-          <Link href="/subvenciones" className="btn-secondary hidden sm:inline-flex">Ver todas →</Link>
+          <Link href="/subvenciones" className="btn-secondary hidden sm:inline-flex">Ver todas las subvenciones →</Link>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -137,6 +137,11 @@ export default async function HomePage() {
 
         <div className="mt-6 text-center sm:hidden">
           <Link href="/subvenciones" className="btn-secondary">Ver todas las subvenciones →</Link>
+        </div>
+        <div className="mt-6 text-center">
+          <Link href="/estadisticas" className="text-sm text-slate-500 hover:text-brand-700 transition-colors">
+            Ver estadísticas por CCAA y nivel administrativo →
+          </Link>
         </div>
       </section>
 
@@ -165,7 +170,10 @@ export default async function HomePage() {
 
       {/* ── Organismos más activos ───────────────────────────────────── */}
       <section className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-12">
-        <h2 className="text-2xl font-bold text-slate-900 mb-6">Organismos más activos</h2>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-slate-900">Organismos más activos</h2>
+          <Link href="/estadisticas" className="btn-secondary hidden sm:inline-flex text-sm">Ver estadísticas completas →</Link>
+        </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {stats.organismesMesActius.map((org) => (
             <Link

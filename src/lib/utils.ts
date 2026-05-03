@@ -54,16 +54,21 @@ export function colorEstat(estat: EstatSubvencio): string {
  * e.g. "Ayudas para Clubes Deportivos 2026" → "ayudas-para-clubes-deportivos-2026"
  */
 export function slugify(text: string): string {
-  return text
+  const raw = text
     .toLowerCase()
-    .normalize('NFD')                        // decompose accents: á → a + ́
+    .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')         // strip accent marks
     .replace(/[^a-z0-9\s-]/g, '')           // remove non-alphanumeric
     .trim()
     .replace(/\s+/g, '-')                    // spaces → hyphens
     .replace(/-+/g, '-')                     // collapse multiple hyphens
-    .slice(0, 80)                            // max 80 chars
-    .replace(/-$/, '')                       // no trailing hyphen
+
+  if (raw.length <= 80) return raw
+
+  // Trim at last complete word boundary before 80 chars
+  const cut = raw.slice(0, 80)
+  const lastDash = cut.lastIndexOf('-')
+  return lastDash > 20 ? cut.slice(0, lastDash) : cut
 }
 
 /**

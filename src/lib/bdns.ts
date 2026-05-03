@@ -143,7 +143,8 @@ interface BDNSItemRaw {
   id?: number
   numeroConvocatoria?: string | number
   codConcesion?: string | number
-  descripcion?: string
+  descripcion?: string | null
+  convocatoria?: string | null   // fallback title used in concesiones
   descripcionLeng?: string | null
   nivel1?: string   // "ESTADO" | "AUTONOMICA" | "LOCAL"
   nivel2?: string   // CCAA / province / ministry
@@ -170,7 +171,7 @@ function mapItem(raw: BDNSItemRaw, estat: 'convocatoria' | 'concessio'): Subvenc
   return {
     id,
     numBDNS: id,
-    titol: raw.descripcion ?? 'Sin título',
+    titol: raw.descripcion ?? raw.convocatoria ?? 'Sin título',
     organisme: raw.nivel3 ?? raw.nivel2 ?? 'Administración',
     nivell: mapNivell(raw.nivel1),
     import: raw.importe ?? null,
