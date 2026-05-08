@@ -5,7 +5,7 @@ import { formatImport, labelNivell, colorNivell } from '@/lib/utils'
 import type { NivellAdmin } from '@/lib/types'
 import { BASE_URL } from '../layout'
 
-export const revalidate = 3600
+export const revalidate = 1800
 
 export const metadata: Metadata = {
   title: 'Estadísticas de subvenciones deportivas en España',

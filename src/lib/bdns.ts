@@ -205,14 +205,14 @@ async function fetchBDNS(
   url.searchParams.set('descripcion', search)
   url.searchParams.set('descripcionTipoBusqueda', params.descripcionTipoBusqueda ?? '2')  // any word
   url.searchParams.set('page', params.page ?? '0')
-  url.searchParams.set('pageSize', params.pageSize ?? '25')
+  url.searchParams.set('pageSize', params.pageSize ?? '50')
   if (params.tipoAdministracion) url.searchParams.set('tipoAdministracion', params.tipoAdministracion)
   if (params.fechaDesde) url.searchParams.set('fechaDesde', params.fechaDesde)
   if (params.fechaHasta) url.searchParams.set('fechaHasta', params.fechaHasta)
 
   const res = await fetch(url.toString(), {
     headers: { Accept: 'application/json', 'User-Agent': 'Subvencionesdeportivas.com/1.0' },
-    next: { revalidate: 3600 },
+    next: { revalidate: 1800 },
   })
   if (!res.ok) throw new Error(`BDNS ${res.status}`)
 
@@ -233,7 +233,7 @@ const NIVELL_TO_TIPO: Record<string, string> = {
 
 export async function getSubvencions(filtres: FiltresSubvencions = {}): Promise<SubvencionsResponse> {
   const pagina = filtres.pagina ?? 0
-  const tamany = 25
+  const tamany = 50
   const params: Record<string, string> = {
     page: String(pagina),
     pageSize: String(tamany),
@@ -287,8 +287,8 @@ export async function getSubvencions(filtres: FiltresSubvencions = {}): Promise<
     return 0
   })
 
-  const start = pagina * tamany
-  return { total, pagina, tamany, resultats: resultats.slice(start, start + tamany) }
+  // Each call already fetches API page `pagina`, so always take the first `tamany` items
+  return { total, pagina, tamany, resultats: resultats.slice(0, tamany) }
 }
 
 export async function getSubvencio(id: string): Promise<Subvencio | null> {
@@ -299,7 +299,7 @@ export async function getSubvencio(id: string): Promise<Subvencio | null> {
     url.searchParams.set('pageSize', '1')
     const res = await fetch(url.toString(), {
       headers: { Accept: 'application/json' },
-      next: { revalidate: 3600 },
+      next: { revalidate: 1800 },
     })
     if (!res.ok) throw new Error('not found')
     const data = await res.json()
@@ -332,7 +332,7 @@ export async function getConcesionsByConvocatoria(
     url.searchParams.set('pageSize', '50')
     const res = await fetch(url.toString(), {
       headers: { Accept: 'application/json' },
-      next: { revalidate: 3600 },
+      next: { revalidate: 1800 },
     })
     if (!res.ok) throw new Error(`BDNS ${res.status}`)
     const data = await res.json()
@@ -366,8 +366,8 @@ export async function getEstadistiques() {
   let totalConcesssions = 0
   try {
     const [conv, conc] = await Promise.all([
-      fetchBDNS('convocatorias/busqueda', { page: '0', pageSize: '100' }),
-      fetchBDNS('concesiones/busqueda', { page: '0', pageSize: '100' }),
+      fetchBDNS('convocatorias/busqueda', { page: '0', pageSize: '200' }),
+      fetchBDNS('concesiones/busqueda', { page: '0', pageSize: '200' }),
     ])
     all = [...conv.items, ...conc.items]
     totalConvocatories = conv.total   // real total from API, not array length

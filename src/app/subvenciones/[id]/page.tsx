@@ -7,7 +7,7 @@ import NivellBadge from '@/components/NivellBadge'
 import SubvencioCard from '@/components/SubvencioCard'
 import { BASE_URL, SITE_NAME } from '../../layout'
 
-export const revalidate = 3600
+export const revalidate = 1800
 
 type Props = { params: Promise<{ id: string }> }
 

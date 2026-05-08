@@ -5,7 +5,7 @@ import type { FiltresSubvencions, NivellAdmin, EstatSubvencio } from '@/lib/type
 import SubvencionesClient from '@/components/SubvencionesClient'
 import { BASE_URL } from '../layout'
 
-export const revalidate = 3600
+export const revalidate = 1800
 
 type SP = { cerca?: string; nivell?: string; estat?: string; ordre?: string; pagina?: string }
 

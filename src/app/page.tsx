@@ -6,7 +6,7 @@ import StatsCard from '@/components/StatsCard'
 import { formatImport } from '@/lib/utils'
 import { BASE_URL } from './layout'
 
-export const revalidate = 3600
+export const revalidate = 1800
 
 export const metadata: Metadata = {
   title: 'Subvenciones deportivas en España — Buscador BDNS',
