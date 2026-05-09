@@ -4,7 +4,7 @@ import { subvencioUrl } from '@/lib/utils'
 
 const BASE = 'https://subvencionesdeportivas.com'
 
-export const revalidate = 3600
+export const revalidate = 1800
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const static_: MetadataRoute.Sitemap = [
@@ -14,13 +14,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/sobre`,        lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
   ]
 
-  // Fetch 3 pages × 25 = up to 75 recent grants
+  // Fetch 6 pages × 50 = up to 300 recent grants
   let dynamic: MetadataRoute.Sitemap = []
   try {
     const pages = await Promise.all([
       getSubvencions({ ordre: 'data_desc', pagina: 0 }),
       getSubvencions({ ordre: 'data_desc', pagina: 1 }),
       getSubvencions({ ordre: 'data_desc', pagina: 2 }),
+      getSubvencions({ ordre: 'data_desc', pagina: 3 }),
+      getSubvencions({ ordre: 'data_desc', pagina: 4 }),
+      getSubvencions({ ordre: 'data_desc', pagina: 5 }),
     ])
     const seen = new Set<string>()
     for (const { resultats } of pages) {
