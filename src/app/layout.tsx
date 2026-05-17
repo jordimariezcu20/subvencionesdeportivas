@@ -88,6 +88,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1 w-full">{children}</main>
         <Footer />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {/* Umami Analytics */}
+        <script defer src="https://umami-production-c3fa.up.railway.app/script.js" data-website-id="c6960502-89ec-463b-935b-8c20371e3f00" />
         <Analytics />
         <SpeedInsights />
       </body>
