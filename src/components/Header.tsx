@@ -7,8 +7,9 @@ import { useState } from 'react'
 const NAV = [
   { href: '/',             label: 'Inicio' },
   { href: '/subvenciones', label: 'Subvenciones' },
+  { href: '/organismos',   label: 'Organismos' },
   { href: '/estadisticas', label: 'Estadísticas' },
-  { href: '/sobre',        label: 'Sobre el proyecto' },
+  { href: '/sobre',        label: 'Sobre' },
 ]
 
 export default function Header() {

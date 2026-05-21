@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getSubvencio, getSubvencions, getConcesionsByConvocatoria } from '@/lib/bdns'
-import { formatImport, formatData, labelNivell, colorNivell, labelEstat, colorEstat, bdnsUrl, subvencioUrl, extractId } from '@/lib/utils'
+import { formatImport, formatData, labelNivell, colorNivell, labelEstat, colorEstat, bdnsUrl, subvencioUrl, extractId, organismeUrl } from '@/lib/utils'
 import NivellBadge from '@/components/NivellBadge'
 import SubvencioCard from '@/components/SubvencioCard'
 import { BASE_URL, SITE_NAME } from '../../layout'
@@ -100,7 +100,9 @@ export default async function SubvencioPage({ params }: Props) {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 leading-tight">{s.titol}</h1>
-            <p className="text-lg text-slate-500">{s.organisme}</p>
+            <Link href={organismeUrl(s.organisme)} className="text-lg text-slate-500 hover:text-brand-700 transition-colors">
+              {s.organisme}
+            </Link>
           </div>
 
           {s.descripcio && (

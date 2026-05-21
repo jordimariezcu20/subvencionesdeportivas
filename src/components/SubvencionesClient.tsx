@@ -27,6 +27,30 @@ const ORDRES = [
   { value: 'data_asc',    label: 'Más antiguos' },
 ]
 
+// Canonical CCAA names — partial match against API's nivel2 values
+const COMUNITATS = [
+  { value: '',               label: 'Todas las CCAA' },
+  { value: 'Andalucía',      label: 'Andalucía' },
+  { value: 'Aragón',         label: 'Aragón' },
+  { value: 'Asturias',       label: 'Asturias' },
+  { value: 'Baleares',       label: 'Baleares' },
+  { value: 'Canarias',       label: 'Canarias' },
+  { value: 'Cantabria',      label: 'Cantabria' },
+  { value: 'Castilla-La Mancha', label: 'Castilla-La Mancha' },
+  { value: 'Castilla y León',    label: 'Castilla y León' },
+  { value: 'Cataluña',       label: 'Cataluña' },
+  { value: 'Extremadura',    label: 'Extremadura' },
+  { value: 'Galicia',        label: 'Galicia' },
+  { value: 'La Rioja',       label: 'La Rioja' },
+  { value: 'Madrid',         label: 'Madrid' },
+  { value: 'Murcia',         label: 'Murcia' },
+  { value: 'Navarra',        label: 'Navarra' },
+  { value: 'País Vasco',     label: 'País Vasco' },
+  { value: 'Valencia',       label: 'Comunitat Valenciana' },
+  { value: 'Ceuta',          label: 'Ceuta' },
+  { value: 'Melilla',        label: 'Melilla' },
+]
+
 interface Props {
   initialResultats: Subvencio[]
   initialTotal: number
@@ -38,30 +62,32 @@ export default function SubvencionesClient({ initialResultats, initialTotal, ini
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const [cerca, setCerca]   = useState(searchParams.get('cerca') ?? '')
-  const [nivell, setNivell] = useState<NivellAdmin | ''>((searchParams.get('nivell') as NivellAdmin) ?? '')
-  const [estat, setEstat]   = useState<EstatSubvencio | ''>((searchParams.get('estat') as EstatSubvencio) ?? '')
-  const [ordre, setOrdre]   = useState(searchParams.get('ordre') ?? 'data_desc')
-  const [pagina, setPagina] = useState(initialPagina)
+  const [cerca, setCerca]       = useState(searchParams.get('cerca') ?? '')
+  const [nivell, setNivell]     = useState<NivellAdmin | ''>((searchParams.get('nivell') as NivellAdmin) ?? '')
+  const [estat, setEstat]       = useState<EstatSubvencio | ''>((searchParams.get('estat') as EstatSubvencio) ?? '')
+  const [comunitat, setComunitat] = useState(searchParams.get('comunitat') ?? '')
+  const [ordre, setOrdre]       = useState(searchParams.get('ordre') ?? 'data_desc')
+  const [pagina, setPagina]     = useState(initialPagina)
 
   const buildUrl = useCallback((overrides: Record<string, string | number>) => {
     const params = new URLSearchParams()
-    const all = { cerca, nivell, estat, ordre, pagina, ...overrides }
-    if (all.cerca)  params.set('cerca',  String(all.cerca))
-    if (all.nivell) params.set('nivell', String(all.nivell))
-    if (all.estat)  params.set('estat',  String(all.estat))
+    const all = { cerca, nivell, estat, comunitat, ordre, pagina, ...overrides }
+    if (all.cerca)     params.set('cerca',     String(all.cerca))
+    if (all.nivell)    params.set('nivell',    String(all.nivell))
+    if (all.estat)     params.set('estat',     String(all.estat))
+    if (all.comunitat) params.set('comunitat', String(all.comunitat))
     if (all.ordre && all.ordre !== 'data_desc') params.set('ordre', String(all.ordre))
     if (Number(all.pagina) > 0) params.set('pagina', String(all.pagina))
     const qs = params.toString()
     return `/subvenciones${qs ? `?${qs}` : ''}`
-  }, [cerca, nivell, estat, ordre, pagina])
+  }, [cerca, nivell, estat, comunitat, ordre, pagina])
 
   const apply = (overrides: Record<string, string | number> = {}) => {
     router.push(buildUrl({ ...overrides, pagina: 0 }))
     setPagina(0)
   }
 
-  const hasFilters = !!(cerca || nivell || estat)
+  const hasFilters = !!(cerca || nivell || estat || comunitat)
 
   return (
     <div className="flex flex-col lg:flex-row gap-6">
@@ -100,9 +126,20 @@ export default function SubvencionesClient({ initialResultats, initialTotal, ini
             </select>
           </div>
 
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">Comunidad autónoma</label>
+            <select
+              value={comunitat}
+              onChange={(e) => { setComunitat(e.target.value); apply({ comunitat: e.target.value }) }}
+              className="input"
+            >
+              {COMUNITATS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+          </div>
+
           {hasFilters && (
             <button
-              onClick={() => { setCerca(''); setNivell(''); setEstat(''); router.push('/subvenciones') }}
+              onClick={() => { setCerca(''); setNivell(''); setEstat(''); setComunitat(''); router.push('/subvenciones') }}
               className="w-full text-sm text-slate-500 hover:text-brand-700 transition-colors py-1"
             >
               ✕ Limpiar filtros
@@ -115,7 +152,11 @@ export default function SubvencionesClient({ initialResultats, initialTotal, ini
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <p className="text-sm text-slate-500">
-            <span className="font-semibold text-slate-900">{initialTotal.toLocaleString('es-ES')}</span> subvenciones encontradas
+            {hasFilters ? (
+              <><span className="font-semibold text-slate-900">{initialTotal.toLocaleString('es-ES')}</span> resultados</>
+            ) : (
+              <>Más de <span className="font-semibold text-slate-900">{initialTotal.toLocaleString('es-ES')}</span> subvenciones en la BDNS</>
+            )}
           </p>
           <select value={ordre} onChange={(e) => { setOrdre(e.target.value); apply({ ordre: e.target.value }) }} className="input w-auto text-sm">
             {ORDRES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

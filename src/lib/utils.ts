@@ -95,3 +95,12 @@ export function extractId(param: string): string {
 export function bdnsUrl(numBDNS: string): string {
   return `https://www.infosubvenciones.es/bdnstrans/GE/es/convocatoria;idConvocatoria=${numBDNS}`
 }
+
+/**
+ * Builds the internal URL for an organism page.
+ * Format: /organismos/[slug]
+ * e.g. /organismos/consejo-superior-de-deportes
+ */
+export function organismeUrl(nom: string): string {
+  return `/organismos/${slugify(nom)}`
+}

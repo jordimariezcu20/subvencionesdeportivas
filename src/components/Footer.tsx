@@ -23,6 +23,7 @@ export default function Footer() {
               {[
                 { href: '/',             label: 'Inicio' },
                 { href: '/subvenciones', label: 'Todas las subvenciones deportivas' },
+                { href: '/organismos',   label: 'Organismos convocantes' },
                 { href: '/estadisticas', label: 'Estadísticas por CCAA' },
                 { href: '/sobre',        label: 'Sobre el proyecto' },
               ].map((l) => (

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
-import { getSubvencions } from '@/lib/bdns'
-import { subvencioUrl } from '@/lib/utils'
+import { getSubvencions, getEstadistiques } from '@/lib/bdns'
+import { subvencioUrl, organismeUrl } from '@/lib/utils'
 
 const BASE = 'https://subvencionesdeportivas.com'
 
@@ -11,8 +11,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE,                   lastModified: new Date(), changeFrequency: 'daily',   priority: 1.0 },
     { url: `${BASE}/subvenciones`, lastModified: new Date(), changeFrequency: 'hourly',  priority: 0.9 },
     { url: `${BASE}/estadisticas`, lastModified: new Date(), changeFrequency: 'daily',   priority: 0.7 },
+    { url: `${BASE}/organismos`,   lastModified: new Date(), changeFrequency: 'daily',   priority: 0.8 },
     { url: `${BASE}/sobre`,        lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
   ]
+
+  // Organism pages (up to 30)
+  let organismes: MetadataRoute.Sitemap = []
+  try {
+    const stats = await getEstadistiques()
+    organismes = stats.organismesMesActius.map((org) => ({
+      url: `${BASE}${organismeUrl(org.nom)}`,
+      lastModified: new Date(),
+      changeFrequency: 'daily' as const,
+      priority: 0.8,
+    }))
+  } catch { /* skip */ }
 
   // Fetch 6 pages × 50 = up to 300 recent grants
   let dynamic: MetadataRoute.Sitemap = []
@@ -43,5 +56,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // skip dynamic entries if API fails
   }
 
-  return [...static_, ...dynamic]
+  return [...static_, ...organismes, ...dynamic]
 }

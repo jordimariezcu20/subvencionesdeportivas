@@ -234,11 +234,14 @@ const NIVELL_TO_TIPO: Record<string, string> = {
 export async function getSubvencions(filtres: FiltresSubvencions = {}): Promise<SubvencionsResponse> {
   const pagina = filtres.pagina ?? 0
   const tamany = 50
+  // When filtering by CCAA, restrict to autonomic level for better API results
+  const effectiveNivell = filtres.nivell ?? (filtres.comunitat ? 'autonomic' : undefined)
+
   const params: Record<string, string> = {
     page: String(pagina),
     pageSize: String(tamany),
     ...(filtres.cerca     ? { descripcion: filtres.cerca, descripcionTipoBusqueda: '1' } : {}),
-    ...(filtres.nivell && NIVELL_TO_TIPO[filtres.nivell] ? { tipoAdministracion: NIVELL_TO_TIPO[filtres.nivell] } : {}),
+    ...(effectiveNivell && NIVELL_TO_TIPO[effectiveNivell] ? { tipoAdministracion: NIVELL_TO_TIPO[effectiveNivell] } : {}),
     ...(filtres.dataDesde ? { fechaDesde: toDateES(filtres.dataDesde) } : {}),
     ...(filtres.dataFins  ? { fechaHasta: toDateES(filtres.dataFins) }  : {}),
   }
@@ -266,9 +269,22 @@ export async function getSubvencions(filtres: FiltresSubvencions = {}): Promise<
     total = MOCK.length
   }
 
-  // In-memory filters not sent to API (import range, provincial level)
+  // In-memory filters not sent to API (import range, provincial level, organisme, comunitat)
   if (filtres.nivell === 'provincial') {
     resultats = resultats.filter((s) => s.nivell === 'provincial')
+    total = resultats.length
+  }
+  if (filtres.organisme) {
+    resultats = resultats.filter((s) => s.organisme === filtres.organisme)
+    total = resultats.length
+  }
+  if (filtres.comunitat) {
+    // Accent-insensitive partial match: "Cataluña" matches "GENERALITAT DE CATALUÑA"
+    const needle = filtres.comunitat.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+    resultats = resultats.filter((s) => {
+      const hay = (s.comunitat ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+      return hay.includes(needle)
+    })
     total = resultats.length
   }
   if (filtres.importMin != null) {
@@ -405,10 +421,46 @@ export async function getEstadistiques() {
     importMig: withImport.length ? importTotal / withImport.length : 0,
     organismesMesActius: Object.entries(orgMap)
       .map(([nom, total]) => ({ nom, total }))
-      .sort((a, b) => b.total - a.total).slice(0, 6),
+      .sort((a, b) => b.total - a.total).slice(0, 30),
     porNivell,
     porComunitat: Object.entries(comMap)
       .map(([comunitat, v]) => ({ comunitat, ...v }))
       .sort((a, b) => b.import - a.import),
+  }
+}
+
+/**
+ * Fetches all available grants from a specific organism.
+ * Scans multiple API pages and filters by exact organism name.
+ */
+export async function getSubvenciosByOrganisme(
+  nom: string,
+  pagina = 0,
+): Promise<SubvencionsResponse> {
+  const tamany = 20
+  try {
+    // Scan 3 pages × 2 endpoints = up to 300 grants to find this organism's
+    const pageNums = [0, 1, 2]
+    const fetches = await Promise.all(
+      pageNums.flatMap((p) => [
+        fetchBDNS('convocatorias/busqueda', { page: String(p), pageSize: '50' }),
+        fetchBDNS('concesiones/busqueda',  { page: String(p), pageSize: '50' }),
+      ])
+    )
+    const seen = new Set<string>()
+    const all: Subvencio[] = []
+    for (const { items } of fetches) {
+      for (const s of items) {
+        if (!seen.has(s.id) && s.organisme === nom) {
+          seen.add(s.id)
+          all.push(s)
+        }
+      }
+    }
+    all.sort((a, b) => b.dataPublicacio.localeCompare(a.dataPublicacio))
+    const start = pagina * tamany
+    return { total: all.length, pagina, tamany, resultats: all.slice(start, start + tamany) }
+  } catch {
+    return { total: 0, pagina, tamany: 20, resultats: [] }
   }
 }

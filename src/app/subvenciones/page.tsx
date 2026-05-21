@@ -7,11 +7,11 @@ import { BASE_URL } from '../layout'
 
 export const revalidate = 1800
 
-type SP = { cerca?: string; nivell?: string; estat?: string; ordre?: string; pagina?: string }
+type SP = { cerca?: string; nivell?: string; estat?: string; comunitat?: string; ordre?: string; pagina?: string }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
   const sp = await searchParams
-  const isFiltered = sp.cerca || sp.nivell || sp.estat
+  const isFiltered = sp.cerca || sp.nivell || sp.estat || sp.comunitat
   const parts = ['Buscador de subvenciones deportivas']
   if (sp.cerca)  parts.push(`"${sp.cerca}"`)
   if (sp.nivell) parts.push(sp.nivell)
@@ -39,11 +39,12 @@ const searchPageJsonLd = {
 export default async function SubvencionesPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams
   const filtres: FiltresSubvencions = {
-    cerca:  sp.cerca,
-    nivell: sp.nivell as NivellAdmin | undefined,
-    estat:  sp.estat  as EstatSubvencio | undefined,
-    ordre:  (sp.ordre as FiltresSubvencions['ordre']) ?? 'data_desc',
-    pagina: sp.pagina ? Number(sp.pagina) : 0,
+    cerca:     sp.cerca,
+    nivell:    sp.nivell    as NivellAdmin | undefined,
+    estat:     sp.estat     as EstatSubvencio | undefined,
+    comunitat: sp.comunitat,
+    ordre:     (sp.ordre    as FiltresSubvencions['ordre']) ?? 'data_desc',
+    pagina:    sp.pagina ? Number(sp.pagina) : 0,
   }
 
   const { resultats, total, pagina, tamany } = await getSubvencions(filtres)

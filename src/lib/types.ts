@@ -29,6 +29,7 @@ export interface SubvencionsResponse {
 export interface FiltresSubvencions {
   cerca?: string
   nivell?: NivellAdmin
+  organisme?: string
   provincia?: string
   comunitat?: string
   importMin?: number
