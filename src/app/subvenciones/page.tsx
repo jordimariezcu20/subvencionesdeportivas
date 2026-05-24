@@ -13,8 +13,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const sp = await searchParams
   const isFiltered = sp.cerca || sp.nivell || sp.estat || sp.comunitat
   const parts = ['Buscador de subvenciones deportivas']
-  if (sp.cerca)  parts.push(`"${sp.cerca}"`)
-  if (sp.nivell) parts.push(sp.nivell)
+  if (sp.cerca)     parts.push(`"${sp.cerca}"`)
+  if (sp.nivell)    parts.push(sp.nivell)
+  if (sp.comunitat) parts.push(sp.comunitat)
 
   return {
     title: parts.join(' · '),

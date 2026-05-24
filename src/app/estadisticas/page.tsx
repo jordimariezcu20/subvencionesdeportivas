@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getEstadistiques } from '@/lib/bdns'
-import { formatImport, labelNivell, colorNivell } from '@/lib/utils'
+import { formatImport, labelNivell, colorNivell, organismeUrl } from '@/lib/utils'
 import type { NivellAdmin } from '@/lib/types'
 import { BASE_URL } from '../layout'
 
@@ -121,7 +121,7 @@ export default async function EstadistiquesPage() {
             {stats.organismesMesActius.map((org, i) => (
               <Link
                 key={org.nom}
-                href={`/subvenciones?cerca=${encodeURIComponent(org.nom)}`}
+                href={organismeUrl(org.nom)}
                 className="flex items-center gap-3 rounded-lg border border-slate-100 p-3 hover:border-brand-200 hover:bg-brand-50 transition-colors"
               >
                 <span className="text-lg font-bold text-slate-200 w-6 text-center shrink-0" aria-hidden="true">{i + 1}</span>

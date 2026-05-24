@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BASE_URL, SITE_NAME } from '../layout'
 
+export const revalidate = 86400 // página estática, 1 día
+
 export const metadata: Metadata = {
   title: 'Sobre el proyecto — Buscador de subvenciones deportivas',
   description: 'Información sobre SubvDeportivas.com, buscador especializado de subvenciones deportivas en España con datos oficiales de la BDNS (IGAE). Transparencia en la financiación pública del deporte.',

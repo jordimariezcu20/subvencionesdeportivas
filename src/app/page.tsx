@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { getSubvencions, getEstadistiques } from '@/lib/bdns'
 import SubvencioCard from '@/components/SubvencioCard'
 import StatsCard from '@/components/StatsCard'
-import { formatImport } from '@/lib/utils'
+import { formatImport, organismeUrl } from '@/lib/utils'
 import { BASE_URL } from './layout'
 
 export const revalidate = 1800
@@ -175,10 +175,10 @@ export default async function HomePage() {
           <Link href="/estadisticas" className="btn-secondary hidden sm:inline-flex text-sm">Ver estadísticas completas →</Link>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {stats.organismesMesActius.map((org) => (
+          {stats.organismesMesActius.slice(0, 6).map((org) => (
             <Link
               key={org.nom}
-              href={`/subvenciones?cerca=${encodeURIComponent(org.nom)}`}
+              href={organismeUrl(org.nom)}
               className="card-hover flex items-center justify-between p-4"
             >
               <span className="text-sm font-medium text-slate-700 line-clamp-1 mr-3">{org.nom}</span>
@@ -187,6 +187,11 @@ export default async function HomePage() {
               </span>
             </Link>
           ))}
+        </div>
+        <div className="mt-4 text-center">
+          <Link href="/organismos" className="text-sm text-slate-500 hover:text-brand-700 transition-colors">
+            Ver todos los organismos convocantes →
+          </Link>
         </div>
       </section>
     </div>
